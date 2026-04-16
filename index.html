@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanzApp BEM - Pro</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="app-body">
+    <main class="dashboard">
+        <header class="dashboard__header">
+            <h1 class="dashboard__title">Control Financiero</h1>
+            
+            <section class="filter-bar">
+                <div class="filter-bar__group">
+                    <label class="filter-bar__label">Seleccionar Mes</label>
+                    <input type="month" id="globalMonthFilter" class="filter-bar__input">
+                </div>
+                <div class="filter-bar__group">
+                    <label class="filter-bar__label">Periodo</label>
+                    <select id="globalPeriodFilter" class="filter-bar__input">
+                        <option value="full">Mes Completo</option>
+                        <option value="q1">Primera Quincena (1-15)</option>
+                        <option value="q2">Segunda Quincena (16+)</option>
+                    </select>
+                </div>
+                <button id="clearFilter" class="button button--secondary">Limpiar Filtro</button>
+            </section>
+        </header>
+
+        <div class="dashboard__content">
+            <aside class="dashboard__sidebar">
+                <section class="card">
+                    <h2 class="card__title">Registrar Movimiento</h2>
+                    <form class="form" id="financeForm">
+                        <div class="form__group">
+                            <label class="form__label">Tipo</label>
+                            <select id="type" class="form__input" required>
+                                <option value="gasto">Gasto (-)</option>
+                                <option value="ingreso">Ingreso (+)</option>
+                            </select>
+                        </div>
+                        <div class="form__group">
+                            <label class="form__label">Categoría</label>
+                            <select id="category" class="form__input" required>
+                                <option value="Alimentación">Alimentación</option>
+                                <option value="Vivienda">Vivienda</option>
+                                <option value="Transporte">Transporte</option>
+                                <option value="Ocio">Ocio</option>
+                                <option value="Pago Deuda">Pago de Deuda</option>
+                                <option value="Salario">Salario / Nómina</option>
+                                <option value="Ingreso Extra">Ingreso Extra</option>
+                            </select>
+                        </div>
+                        <div class="form__group">
+                            <label class="form__label">Método (Origen del dinero)</label>
+                            <select id="method" class="form__input" required>
+                                <option value="Efectivo">Efectivo</option>
+                                <option value="Débito">Débito</option>
+                            </select>
+                        </div>
+                        <div class="form__group" id="debtTargetGroup" style="display:none;">
+                            <label class="form__label">¿A qué deuda abonar?</label>
+                            <select id="debtTarget" class="form__input"></select>
+                        </div>
+                        <div class="form__group">
+                            <label class="form__label">Valor</label>
+                            <input type="number" id="amount" class="form__input" step="0.01" required>
+                        </div>
+                        <button type="submit" class="button button--primary">Guardar Registro</button>
+                    </form>
+                </section>
+
+                <section class="card">
+                    <h2 class="card__title">Configurar Nueva Deuda</h2>
+                    <form class="form" id="debtForm">
+                        <div class="form__group">
+                            <label class="form__label">Nombre Deuda</label>
+                            <input type="text" id="debtName" class="form__input" placeholder="Ej: Visa, Préstamo" required>
+                        </div>
+                        <div class="form__group">
+                            <label class="form__label">Tipo de Deuda</label>
+                            <select id="debtType" class="form__input" required>
+                                <option value="credito">Crédito Fijo (Solo pago)</option>
+                                <option value="tarjeta">Tarjeta de Crédito (Reutilizable)</option>
+                            </select>
+                        </div>
+                        <div class="form__group">
+                            <label class="form__label">Monto de Deuda Actual</label>
+                            <input type="number" id="debtCurrent" class="form__input" step="0.01" required>
+                        </div>
+                        <div class="form__group">
+                            <label class="form__label">Cupo Total (Solo para Tarjetas)</label>
+                            <input type="number" id="debtLimit" class="form__input" step="0.01">
+                        </div>
+                        <button type="submit" class="button button--success">Crear Deuda</button>
+                    </form>
+                </section>
+            </aside>
+
+            <section class="dashboard__main">
+                <div class="report-grid">
+                    <div class="card card--summary">
+                        <h3 class="card__subtitle">Gasto Total en Periodo</h3>
+                        <p id="monthTotal" class="card__amount">$0.00</p>
+                    </div>
+                    <div class="card card--summary">
+                        <h3 class="card__subtitle">Balance Neto Efectivo</h3>
+                        <p id="fortnightTotal" class="card__amount">$0.00</p>
+                    </div>
+                </div>
+
+                <section class="card">
+                    <h2 class="card__title">Estado Actual de Deudas</h2>
+                    <table class="table">
+                        <thead class="table__head">
+                            <tr><th>Nombre</th><th>Tipo</th><th>Deuda Actual</th><th>Disponible</th><th>Acción</th></tr>
+                        </thead>
+                        <tbody id="debtTableBody" class="table__body"></tbody>
+                    </table>
+                </section>
+
+                <section class="card">
+                    <h2 class="card__title">Gastos por Método</h2>
+                    <table class="table" id="methodTable">
+                        <thead class="table__head">
+                            <tr><th>Método</th><th>Total</th></tr>
+                        </thead>
+                        <tbody class="table__body"></tbody>
+                    </table>
+                </section>
+
+                <section class="card">
+                    <h2 class="card__title">Historial de Movimientos</h2>
+                    <div class="table-container" style="max-height: 500px; overflow-y: auto;">
+                        <table class="table" id="historyTable">
+                            <thead class="table__head">
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Categoría</th>
+                                    <th>Método</th>
+                                    <th>Balance Anterior</th>
+                                    <th>Balance Posterior</th>
+                                    <th>Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody class="table__body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <h2 class="card__title">Depuración JSON</h2>
+                    <div class="debug-container">
+                        <button onclick="downloadJSON('finances_db')" class="button button--secondary">Descargar Transacciones</button>
+                        <button onclick="downloadJSON('debts_db')" class="button button--secondary">Descargar Deudas</button>
+                    </div>
+                </section>
+            </section>
+        </div>
+    </main>
+    <script src="js/script.js"></script>
+</body>
+</html>
